@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بغير عليكِ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Reem+Kufi:wght@400;500;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#1a0a10;
+    --bg-deeper:#0f0608;
+    --rose:#c0556b;
+    --rose-light:#e6a4b4;
+    --gold:#d4af7a;
+    --gold-soft:#f0d9b5;
+    --ink:#f3e6e2;
+    --line:rgba(212,175,122,.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-deeper);color:var(--ink);
+    font-family:'Amiri', serif; overflow-x:hidden; scroll-behavior:smooth;}
+
+  /* ===== خلفية متحركة ===== */
+  #bgCanvas{position:fixed; inset:0; z-index:0; background:
+    radial-gradient(ellipse at 50% -10%, #3a131e 0%, var(--bg-deep) 45%, var(--bg-deeper) 100%);}
+
+  .wrap{position:relative; z-index:2;}
+
+  /* ===== الهيرو ===== */
+  .hero{min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:40px 20px; position:relative;}
+
+  .eyebrow{font-family:'Reem Kufi', sans-serif; letter-spacing:.3em; font-size:13px;
+    color:var(--gold); opacity:.85; margin-bottom:18px; text-transform:uppercase;}
+
+  .hero h1{font-family:'Aref Ruqaa', serif; font-weight:700; font-size:clamp(38px,8vw,86px);
+    margin:0; line-height:1.15; background:linear-gradient(180deg,var(--gold-soft),var(--rose-light));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(212,175,122,.15);}
+
+  .hero .sub{margin-top:22px; font-size:clamp(16px,2.4vw,22px); color:var(--rose-light); max-width:560px; line-height:1.9;}
+
+  .divider{width:1px; height:70px; background:linear-gradient(var(--gold), transparent); margin-top:50px; opacity:.6;}
+
+  .scroll-hint{margin-top:14px; font-family:'Reem Kufi',sans-serif; font-size:12px; letter-spacing:.2em; color:var(--gold); opacity:.6;}
+
+  /* ===== القصيدة ===== */
+  .poem-section{padding:120px 20px 100px; display:flex; justify-content:center;}
+  .poem-card{max-width:640px; width:100%; background:linear-gradient(160deg, rgba(192,85,107,.07), rgba(212,175,122,.04));
+    border:1px solid var(--line); border-radius:4px; padding:56px 42px; position:relative;
+    box-shadow:0 30px 80px -40px rgba(0,0,0,.7);}
+  .poem-card::before, .poem-card::after{content:"❦"; color:var(--gold); font-size:22px; position:absolute; opacity:.7;}
+  .poem-card::before{top:18px; right:24px;}
+  .poem-card::after{bottom:18px; left:24px;}
+
+  .poem-title{font-family:'Aref Ruqaa',serif; font-size:28px; color:var(--gold-soft); text-align:center; margin-bottom:38px; letter-spacing:.02em;}
+
+  .poem-line{font-size:clamp(19px,2.6vw,25px); line-height:2.5; text-align:center; color:var(--ink);
+    opacity:0; transform:translateY(14px); transition:opacity 1.1s ease, transform 1.1s ease;}
+  .poem-line.show{opacity:1; transform:translateY(0);}
+  .poem-line .accent{color:var(--rose-light); font-weight:700;}
+
+  /* ===== الفقرة الإضافية ===== */
+  .extra{padding:0 20px 130px; display:flex; justify-content:center;}
+  .extra-card{max-width:640px; text-align:center; font-size:17px; line-height:2.4; color:#d8c2c5;}
+  .extra-card span.gold{color:var(--gold-soft); font-weight:700;}
+
+  /* ===== توهج القلوب العائمة ===== */
+  .floating-hearts{position:fixed; inset:0; pointer-events:none; z-index:1;}
+  .heart-particle{position:absolute; bottom:-30px; color:var(--rose); opacity:0; font-size:18px;
+    animation:rise linear forwards;}
+  @keyframes rise{
+    0%{opacity:0; transform:translateY(0) scale(.6) rotate(0deg);}
+    10%{opacity:.8;}
+    90%{opacity:.5;}
+    100%{opacity:0; transform:translateY(-110vh) scale(1.1) rotate(25deg);}
+  }
+
+  /* ===== مشغل الأغنية ===== */
+  .player-section{padding:0 20px 140px; display:flex; justify-content:center;}
+  .player{max-width:460px; width:100%; background:var(--bg-deep); border:1px solid var(--line);
+    border-radius:14px; padding:28px 26px; box-shadow:0 25px 60px -30px rgba(0,0,0,.8);}
+  .player-title{font-family:'Reem Kufi',sans-serif; font-size:14px; letter-spacing:.15em; color:var(--gold);
+    text-align:center; margin-bottom:18px;}
+  .player-controls{display:flex; align-items:center; gap:16px; justify-content:center;}
+  #playBtn{width:54px; height:54px; border-radius:50%; border:1px solid var(--gold); background:transparent;
+    color:var(--gold-soft); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:.3s;}
+  #playBtn:hover{background:var(--gold); color:var(--bg-deeper);}
+  .progress-wrap{flex:1; height:4px; background:rgba(212,175,122,.2); border-radius:4px; overflow:hidden; cursor:pointer;}
+  #progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--rose),var(--gold)); transition:width .2s linear;}
+  .player-note{margin-top:16px; font-size:12.5px; color:#9a7a80; text-align:center; line-height:1.8;}
+  .player-note code{color:var(--rose-light); background:rgba(0,0,0,.25); padding:2px 6px; border-radius:4px;}
+
+  footer{text-align:center; padding:40px 20px 60px; font-size:12px; color:#7a5a60; letter-spacing:.1em;}
+
+  @media (prefers-reduced-motion: reduce){
+    .heart-particle{animation:none; display:none;}
+    .poem-line{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="floating-hearts" id="heartsLayer"></div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">سِجِلّ القلب</div>
+    <h1>بغـيـر عليكِ</h1>
+    <p class="sub">مش غيرة بتشكّك.. غيرة بتحرس.<br>على كل تفصيلة فيكِ، حتى لو كانت تفصيلة مني.</p>
+    <div class="divider"></div>
+    <div class="scroll-hint">انزلي تحت تقرأي السطور ↓</div>
+  </section>
+
+  <section class="poem-section">
+    <div class="poem-card">
+      <div class="poem-title">قصيدتي ليكِ</div>
+      <div id="poemContainer"></div>
+    </div>
+  </section>
+
+  <section class="extra">
+    <div class="extra-card">
+      اسمك بقى <span class="gold">عادة</span> في يومي قبل ما يكون كلمة بنادي بيها عليكِ،<br>
+      وغيرتي عليكِ مش لأني ناقصني ثقة فيكِ، لكن لأنك حاجة <span class="gold">نادرة</span> مش بتيجي مرتين.<br><br>
+      كل ما العالم يقرّب منك، بحس إني لازم أبقى الأقرب —<br>
+      مش عشان أملكك.. لكن عشان حد زيك يستحق حد يحبه بقد ما بحبك.
+    </div>
+  </section>
+
+  <section class="player-section">
+    <div class="player">
+      <div class="player-title">أغنية ليكِ</div>
+      <div class="player-controls">
+        <button id="playBtn">▶</button>
+        <div class="progress-wrap" id="progressWrap">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+      <audio id="audio" src="00.mp3"></audio>
+      
+    </div>
+  </section>
+
+  <footer>صُنع بحب وغيرة • {حبيبك عبدالرحمن}</footer>
+
+</div>
+
+<script>
+/* ============ بيانات القصيدة ============ */
+const poemLines = [
+  { html: 'بغـيـر عليكِ مش أي <span class="accent">غيرة</span>، غيرة بتخليني كأني عايش في عذاب سنين طويله' },
+  { html: 'ما أكيد مش كله ده، علشان انتي بس <span class="accent">جميله</span>' },
+  { html: 'ده حب <span class="accent">مولود</span> جوه قلبي ليكِ' },
+  { html: 'قلبي شاريكِ، ومن وانتِ لسه <span class="accent">بالضفيره</span>' },
+  { html: 'بغير عليكِ من الهوا اللي يلمسك، ومن الوقت اللي يفوت من غير صوتك' },
+  { html: 'بغير عليكِ من ابتسامة مش ليّ، ومن دقيقة تتأخر فيها <span class="accent">ردودك</span>' },
+  { html: 'مش عشان شكّي فيكِ.. لكن عشان قلبي عارف قيمتك أكتر من أي حد' },
+  { html: 'وهفضل أغير عليكِ لآخر العمر.. غيرة بتحبّك مش بتخنقك' }
+];
+
+/* بناء عناصر القصيدة */
+const poemContainer = document.getElementById('poemContainer');
+poemLines.forEach((line, i) => {
+  const div = document.createElement('div');
+  div.className = 'poem-line';
+  div.innerHTML = line.html;
+  div.style.transitionDelay = (i * 0.05) + 's';
+  poemContainer.appendChild(div);
+});
+
+/* ظهور تدريجي عند التمرير */
+const lineEls = document.querySelectorAll('.poem-line');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, idx) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('show'), idx * 250);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+lineEls.forEach(el => observer.observe(el));
+
+/* ============ خلفية متحركة: شفق هادئ ============ */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+let stars = [];
+for (let i = 0; i < 90; i++){
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height * 0.6,
+    r: Math.random() * 1.4 + 0.3,
+    a: Math.random(),
+    speed: Math.random() * 0.01 + 0.003
+  });
+}
+function drawStars(t){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    const flicker = (Math.sin(t * s.speed * 60 + s.x) + 1) / 2;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(240,217,181,${0.15 + flicker*0.45})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+/* ============ قلوب عائمة خفيفة ============ */
+const heartsLayer = document.getElementById('heartsLayer');
+const heartGlyphs = ['♥','❤','♡'];
+function spawnHeart(){
+  const h = document.createElement('div');
+  h.className = 'heart-particle';
+  h.textContent = heartGlyphs[Math.floor(Math.random()*heartGlyphs.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (14 + Math.random()*16) + 'px';
+  h.style.animationDuration = (8 + Math.random()*10) + 's';
+  heartsLayer.appendChild(h);
+  setTimeout(() => h.remove(), 19000);
+}
+setInterval(spawnHeart, 1400);
+
+/* ============ مشغل الأغنية ============ */
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('playBtn');
+const progressBar = document.getElementById('progressBar');
+const progressWrap = document.getElementById('progressWrap');
+
+playBtn.addEventListener('click', () => {
+  if (!audio.src) {
+    playBtn.textContent = '▶';
+    return;
+  }
+  if (audio.paused) {
+    audio.play();
+    playBtn.textContent = '❚❚';
+  } else {
+    audio.pause();
+    playBtn.textContent = '▶';
+  }
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration) {
+    progressBar.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  }
+});
+
+progressWrap.addEventListener('click', (e) => {
+  const rect = progressWrap.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  if (audio.duration) audio.currentTime = ratio * audio.duration;
+});
+
+audio.addEventListener('ended', () => { playBtn.textContent = '▶'; });
+</script>
+
+</body>
+</html>
